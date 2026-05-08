@@ -1,0 +1,143 @@
+/* =========================================================
+   EXAMPLE 1: MINOR + GUARDIAN (Rahul & Priya)
+   ========================================================= */
+
+-- SCENARIO VIEW (ERD STYLE)
+-- Rahul (Minor) → PrimaryHolder
+-- Priya (Mother) → Guardian
+-- Shared Account: ACC123 (Savings)
+
+-- Customer
+-- 1 | Rahul | Minor
+-- 2 | Priya | Individual
+
+-- Account
+-- 1 | ACC123 | Savings | 10000
+
+-- Relationship
+-- Rahul → PrimaryHolder
+-- Priya → Guardian
+
+-- INSERTS
+INSERT INTO Customer (Name, DOB, City, CustomerTypeID)
+VALUES 
+('Rahul', '2010-05-10', 'Pune', 2),
+('Priya', '1985-08-20', 'Pune', 1);
+
+INSERT INTO Account (AccountNumber, AccountTypeID, Balance, StatusID)
+VALUES ('ACC123', 1, 10000, 1);
+
+INSERT INTO CustomerAccount (CustomerID, AccountID, RoleID)
+VALUES
+(1, 1, 1),  -- Rahul Primary
+(2, 1, 3);  -- Priya Guardian
+
+/* =========================================================
+   EXAMPLE 2: JOINT ACCOUNT (Amit & Neha)
+   ========================================================= */
+
+-- SCENARIO VIEW
+-- Amit + Neha → Joint Holders
+-- Shared Account: ACC456 (Savings)
+
+-- Customer
+-- 3 | Amit
+-- 4 | Neha
+
+-- Account
+-- 2 | ACC456 | Savings | 50000
+
+-- Relationship
+-- Both → JointHolder
+
+-- INSERTS
+INSERT INTO Customer (Name, DOB, City, CustomerTypeID)
+VALUES 
+('Amit', '1990-01-01', 'Mumbai', 1),
+('Neha', '1992-03-12', 'Mumbai', 1);
+
+INSERT INTO Account (AccountNumber, AccountTypeID, Balance, StatusID)
+VALUES ('ACC456', 1, 50000, 1);
+
+INSERT INTO CustomerAccount (CustomerID, AccountID, RoleID)
+VALUES
+(3, 2, 2),
+(4, 2, 2);
+
+/* =========================================================
+   EXAMPLE 3: SINGLE CUSTOMER MULTIPLE ACCOUNTS (Arjun)
+   ========================================================= */
+
+-- SCENARIO VIEW
+-- Arjun owns:
+-- Savings Account
+-- Salary Account
+-- Joint Account (with someone else)
+
+-- Customer
+-- 5 | Arjun
+
+-- Accounts
+-- 3 | SAV123 | Savings | 20000
+-- 4 | SAL123 | Salary  | 80000
+-- 5 | JNT123 | Savings | 30000
+
+-- Relationship
+-- SAV123 → Primary
+-- SAL123 → Primary
+-- JNT123 → JointHolder
+
+-- INSERTS
+INSERT INTO Customer (Name, DOB, City, CustomerTypeID)
+VALUES 
+('Arjun', '1988-07-07', 'Bangalore', 1);
+
+INSERT INTO Account (AccountNumber, AccountTypeID, Balance, StatusID)
+VALUES 
+('SAV123', 1, 20000, 1),
+('SAL123', 3, 80000, 1),
+('JNT123', 1, 30000, 1);
+
+INSERT INTO CustomerAccount (CustomerID, AccountID, RoleID)
+VALUES
+(5, 3, 1),
+(5, 4, 1),
+(5, 5, 2);
+
+/* =========================================================
+   EXAMPLE 4: CORPORATE ACCOUNT (ABC Corp + Signatories)
+   ========================================================= */
+
+-- SCENARIO VIEW
+-- ABC Corp → Primary Account Holder
+-- Raj (CEO) → Authorized Signatory
+-- Simran (Manager) → Authorized Signatory
+
+-- Customers
+-- 6 | ABC Corp (Corporate)
+-- 7 | Raj CEO
+-- 8 | Simran Manager
+
+-- Account
+-- 6 | CORP123 | Corporate | 1000000
+
+-- Relationship
+-- Corp → Primary
+-- Raj → AuthorizedSignatory
+-- Simran → AuthorizedSignatory
+
+-- INSERTS
+INSERT INTO Customer (Name, DOB, City, CustomerTypeID)
+VALUES 
+('ABC Corp', '2000-01-01', 'Delhi', 3),
+('Raj CEO', '1980-05-05', 'Delhi', 1),
+('Simran Manager', '1985-06-06', 'Delhi', 1);
+
+INSERT INTO Account (AccountNumber, AccountTypeID, Balance, StatusID)
+VALUES ('CORP123', 4, 1000000, 1);
+
+INSERT INTO CustomerAccount (CustomerID, AccountID, RoleID)
+VALUES
+(6, 6, 1),
+(7, 6, 4),
+(8, 6, 4);

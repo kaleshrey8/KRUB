@@ -1,0 +1,203 @@
+                     ┌──────────────────────┐
+                     │    CustomerType      │
+                     ├──────────────────────┤
+                     │ CustomerTypeID (PK)  │
+                     │ TypeName (UNIQUE)    │
+                     └─────────┬────────────┘
+                               │
+                               ▼
+                     ┌──────────────────────┐
+                     │      Customer        │
+                     ├──────────────────────┤
+                     │ CustomerID (PK)      │
+                     │ Name                 │
+                     │ DOB                  │
+                     │ City                 │
+                     │ CustomerTypeID (FK)  │
+                     └─────────┬────────────┘
+                               │
+          ┌────────────────────┼────────────────────┐
+          │                                         │
+          ▼                                         ▼
+┌──────────────────────┐              ┌──────────────────────────┐
+│      UserLogin       │              │     CustomerAccount      │
+├──────────────────────┤              ├──────────────────────────┤
+│ UserID (PK)          │              │ CustomerAccountID (PK)   │
+│ CustomerID (FK)      │              │ CustomerID (FK)          │
+│ Username (UNIQUE)    │              │ AccountID (FK)           │
+│ PasswordHash         │              │ RoleID (FK)              │
+│ IsActive             │              │ UNIQUE(CustomerID,       │
+└──────────────────────┘              │        AccountID)        │
+                                     └──────────┬───────────────┘
+                                                │
+                                                ▼
+                                     ┌──────────────────────┐
+                                     │       Account        │
+                                     ├──────────────────────┤
+                                     │ AccountID (PK)       │
+                                     │ AccountNumber UNIQUE │
+                                     │ AccountTypeID (FK)   │
+                                     │ Balance              │
+                                     │ StatusID (FK)        │
+                                     │ CreatedDate          │
+                                     └──────────┬───────────┘
+                                                │
+                    ┌───────────────────────────┼───────────────────────────┐
+                    ▼                           ▼                           ▼
+         ┌────────────────────┐      ┌────────────────────┐      ┌────────────────────┐
+         │    AccountType     │      │    AccountStatus   │      │        Role        │
+         ├────────────────────┤      ├────────────────────┤      ├────────────────────┤
+         │ AccountTypeID (PK) │      │ StatusID (PK)      │      │ RoleID (PK)        │
+         │ TypeName UNIQUE    │      │ StatusName UNIQUE  │      │ RoleName UNIQUE    │
+         └────────────────────┘      └────────────────────┘      │ (Primary, Joint,   │
+                                                                 │  Guardian, Auth)   │
+                                                                 └────────────────────┘
+
+
+-----------------------------------------
+-----------------------------------------
+-- MASTER DATA (ASSUMED IDs)
+-----------------------------------------
+-- CustomerType:
+-- 1 = Individual
+-- 2 = Minor
+-- 3 = Corporate
+
+-- AccountType:
+-- 1 = Savings
+-- 2 = Current
+-- 3 = Salary
+-- 4 = Corporate
+
+-- AccountStatus:
+-- 1 = Active
+
+-- Role:
+-- 1 = PrimaryHolder
+-- 2 = JointHolder
+-- 3 = Guardian
+-- 4 = AuthorizedSignatory
+
+
+CREATE TABLE Customers (
+    CustomerID INT PRIMARY KEY IDENTITY(1,1),
+
+    FirstName VARCHAR(50) NOT NULL,
+    MiddleName VARCHAR(50),
+    LastName VARCHAR(50) NOT NULL,
+
+    Email VARCHAR(100) NOT NULL UNIQUE,
+    Phone VARCHAR(15) NOT NULL,
+
+    DOB DATE NOT NULL,
+
+    AddressLine1 VARCHAR(100),
+    AddressLine2 VARCHAR(100),
+    City VARCHAR(50),
+    State VARCHAR(50),
+    Country VARCHAR(50),
+    PostalCode VARCHAR(10),
+
+    CustomerTypeID INT NOT NULL,
+
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+
+    CONSTRAINT FK_Customers_Type
+    FOREIGN KEY (CustomerTypeID)
+    REFERENCES CustomerType(CustomerTypeID)
+);
+
+
+CREATE TABLE CustomerType (
+    CustomerTypeID INT PRIMARY KEY IDENTITY(1,1),
+    TypeName VARCHAR(50) NOT NULL UNIQUE,
+    CreatedAt DATETIME DEFAULT GETDATE()
+);
+
+CREATE TABLE AccountType (
+    AccountTypeID INT PRIMARY KEY IDENTITY(1,1),
+    TypeName VARCHAR(50) NOT NULL UNIQUE,
+    CreatedAt DATETIME DEFAULT GETDATE()
+);
+
+CREATE TABLE AccountStatus (
+    StatusID INT PRIMARY KEY IDENTITY(1,1),
+    StatusName VARCHAR(50) NOT NULL UNIQUE,
+    CreatedAt DATETIME DEFAULT GETDATE()
+);
+
+CREATE TABLE Role (
+    RoleID INT PRIMARY KEY IDENTITY(1,1),
+    RoleName VARCHAR(50) NOT NULL UNIQUE,
+    CreatedAt DATETIME DEFAULT GETDATE()
+);
+
+CREATE TABLE Account (
+    AccountID INT PRIMARY KEY IDENTITY(1,1),
+    AccountNumber VARCHAR(20) NOT NULL UNIQUE,
+    AccountTypeID INT NOT NULL,
+    Balance DECIMAL(15,2) NOT NULL DEFAULT 0,
+    StatusID INT NOT NULL,
+    CreatedDate DATETIME DEFAULT GETDATE(),
+    CreatedAt DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_Account_Type
+    FOREIGN KEY (AccountTypeID)
+    REFERENCES AccountType(AccountTypeID),
+
+    CONSTRAINT FK_Account_Status
+    FOREIGN KEY (StatusID)
+    REFERENCES AccountStatus(StatusID)
+);
+
+CREATE TABLE UserLogin (
+    UserID INT PRIMARY KEY IDENTITY(1,1),
+    CustomerID INT NOT NULL,
+    Username VARCHAR(50) NOT NULL UNIQUE,
+    PasswordHash VARCHAR(255) NOT NULL,
+    IsActive BIT DEFAULT 1,
+    CreatedAt DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_UserLogin_Customer
+    FOREIGN KEY (CustomerID)
+    REFERENCES Customers(CustomerID)
+);
+
+CREATE TABLE CustomerAccount (
+    CustomerAccountID INT PRIMARY KEY IDENTITY(1,1),
+    CustomerID INT NOT NULL,
+    AccountID INT NOT NULL,
+    RoleID INT NOT NULL,
+    CreatedAt DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT FK_CA_Customer
+    FOREIGN KEY (CustomerID)
+    REFERENCES Customers(CustomerID),
+
+    CONSTRAINT FK_CA_Account
+    FOREIGN KEY (AccountID)q
+    REFERENCES Account(AccountID),
+
+    CONSTRAINT FK_CA_Role
+    FOREIGN KEY (RoleID)
+    REFERENCES Role(RoleID),
+
+    CONSTRAINT UQ_Customer_Account UNIQUE (CustomerID, AccountID)
+);
+
+
+INSERT INTO CustomerType (TypeName)
+VALUES ('Individual'), ('Minor'), ('Corporate');
+
+INSERT INTO AccountType (TypeName)
+VALUES ('Savings'), ('Current'), ('Salary'), ('Corporate');
+
+INSERT INTO AccountStatus (StatusName)
+VALUES ('Active');
+
+INSERT INTO Role (RoleName)
+VALUES 
+('PrimaryHolder'),
+('JointHolder'),
+('Guardian'),
+('AuthorizedSignatory');

@@ -1,0 +1,152 @@
+DotNet Core Web API | Angular 
+
+User enters data into the UI through input fields designed using HTML and styled with CSS
+When the user clicks the button, a function written in TypeScript gets triggered
+That function collects the input data and prepares it as an object
+This data is then sent as a request (in JSON format) to the backend using an Angular service
+The request travels over HTTP to the .NET Web API, where it reaches a controller
+The controller receives the data and forwards it to the service layer
+The service checks the data, applies business rules, and makes sure everything is valid
+If everything is fine, the service passes the data to the repository
+The repository then saves the data into the SQL Server database
+Once saved, a response is generated and sent back through the controller
+That response travels back over HTTP to Angular
+Angular receives the response and updates the UI accordingly
+
+User enters data → Angular creates object
+Object → converted to JSON → sent via HTTP
+JSON → converted to DTO (Controller)
+DTO → transformed to Entity (Service)
+Entity → validated (Service rules)
+Entity → saved via Repository (EF Core)
+EF Core → generates SQL → stores in DB
+Response → goes back to Angular → UI updates
+
+HTML → Component.ts → Service.ts → HTTP → Controller → Service → Repository → DB
+                                                             ↓
+HTML ← Component.ts ← Service.ts ← HTTP ← Controller ← Response
+
+| Part       | Responsibility         |
+| ---------- | ---------------------- |
+| HTML       | Display                |
+| CSS        | Styling                |
+| TypeScript | Logic (frontend brain) |
+| HTTP       | Data transport         |
+| API        | Communication contract |
+| Controller | Entry point            |
+| Service    | Decision maker         |
+| Repository | DB interaction         |
+| Database   | Storage                |
+
+How is Data is transformed:
+TypeScript → JSON
+JSON → DTO
+DTO → Entity
+Entity → SQL row
+
+Where does Validation happen:
+In Angular (basic)
+In Controller (structure)
+In Service (business rules)
+
+How it actually works:
+Application starts from main.ts,
+which bootstraps Angular using app.config.ts.
+
+The configuration sets up global services like HttpClient.
+
+Angular then checks app.routes.ts to determine which component
+should be displayed for the current URL.
+
+The selected component is injected into the <router-outlet>
+present in app.html.
+
+Finally, the SELECTED component loads,
+fetches data from the backend using a service,
+and renders it in the UI.
+
+APP.CONFIG.TS
+Everything in app.config.ts falls into:
+Communication → HttpClient
+Navigation → Router
+UI behavior → Animations
+Performance → Change detection
+Global values → Tokens
+Error handling → ErrorHandler
+Startup logic → APP_INITIALIZER
+
+HTTP / API
+- provideHttpClient()
+- provideHttpClient(withFetch())
+- provideHttpClient(withInterceptors([...]))
+- provideHttpClient(withInterceptorsFromDi())
+- provideHttpClient(withXsrfConfiguration({...}))
+- provideHttpClient(withNoXsrfProtection())
+
+ROUTING
+- provideRouter(routes)
+- provideRouter(routes, withPreloading(...))
+- provideRouter(routes, withInMemoryScrolling(...))
+- provideRouter(routes, withComponentInputBinding())
+- provideRouter(routes, withDebugTracing())
+
+ANIMATIONS
+- provideAnimations()
+- provideNoopAnimations()
+
+CHANGE DETECTION / ZONE
+- provideZoneChangeDetection({...})
+- provideExperimentalZonelessChangeDetection()
+
+STATE MANAGEMENT (NgRx)
+- provideStore(...)
+- provideEffects(...)
+- provideStoreDevtools(...)
+
+DEPENDENCY INJECTION (CUSTOM)
+- { provide: MyService, useClass: MyService }
+- { provide: MyService, useExisting: OtherService }
+- { provide: MyService, useFactory: () => ... }
+- { provide: 'TOKEN_NAME', useValue: someValue }
+
+GLOBAL CONFIG / CONSTANTS
+- { provide: 'API_URL', useValue: 'https://localhost:7180' }
+- { provide: 'ENV', useValue: 'development' }
+
+ERROR HANDLING
+- { provide: ErrorHandler, useClass: CustomErrorHandler }
+
+APP INITIALIZATION
+- { provide: APP_INITIALIZER, useFactory: ..., multi: true }
+
+SSR / HYDRATION
+- provideClientHydration()
+- provideServerRendering()
+
+app.routes.ts 
+A mapping system between URL and components
+URL → Angular decides → which component to show
+
+User enters URL
+   ↓
+Angular Router reads app.routes.ts
+   ↓
+Finds matching path
+   ↓
+Loads corresponding component
+   ↓
+Injects it into <router-outlet>
+   ↓
+Component runs (ngOnInit → API call → UI render)
+
+Component asks → Service fetches → API responds
+
+1. User opens URL (/)
+2. Router loads CustomerList component
+3. Angular creates component instance
+4. ngOnInit() runs
+5. Component calls CustomerService
+6. Service calls backend API
+7. API returns data
+8. Component stores data
+9. UI (HTML) displays it

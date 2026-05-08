@@ -1,0 +1,14 @@
+Senior Systems Engineer | Infosys – Danske Bank
+Sep 2021 – Present
+
+Developed end-to-end full-stack modules using ASP.NET Core, C#, Angular, and SQL Server for account transaction reporting in cross-border payment systems, from development to production support.
+Built RESTful APIs for transaction data retrieval, supporting reporting and agreement generation.
+
+Developed backend transformation logic for CAMT (ISO 20022) XML statements and SWIFT MT formats, enabling accurate financial message processing.
+Developed fee calculation logic for statement subscriptions based on format, frequency, and customer type using business rules.
+Improved API response time through SQL query optimisation and caching.
+Implemented GDPR-compliant data processing with data masking, access control, and secure handling of sensitive customer information.
+Contributed to the development of an Internal Operations Portal for Danske Bank, enabling secure, role-based access to customer data.
+
+Managed CI/CD pipelines in Azure DevOps and implemented Git branching strategies for efficient delivery.
+Acted as backup Scrum Master, driving Agile delivery, stakeholder communication, and production stability.

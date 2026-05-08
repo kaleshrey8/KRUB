@@ -1,0 +1,69 @@
+BankingApp
+
+BankingAppUI/
+ ├── src/
+ │   ├── app/
+ │   │   ├── customer/
+ │   │   │   ├── customer-list/
+ │   │   │   │   ├── customer-list.ts
+ │   │   │   │   ├── customer-list.html
+ │   │   │   │   ├── customer-list.css
+ │   │   │   ├── customer.service.ts
+ │   │   ├── app.config.ts
+ │   │   ├── app.routes.ts
+ │   │   ├── app.html
+ │   ├── main.ts
+ ├── package.json
+ ├── tsconfig.json
+ ├── tsconfig.app.json
+ 
+ main.ts
+ → app.config.ts
+ → app.routes.ts
+ → CustomerList component loads
+ → customer.service.ts calls API
+ → data comes back
+ → UI updates (customer-list.html)
+ 
+Application starts from main.ts,
+which bootstraps Angular using app.config.ts.
+
+The configuration sets up global services like HttpClient.
+
+Angular then checks app.routes.ts to determine which component
+should be displayed for the current URL.
+Routes
+If user opens http://localhost:4200
+→ load CustomerList component
+LAZY LOADING also happens here
+app.routes.ts defines how URLs map to components.
+When a user navigates to a URL, Angular checks this file,
+finds the matching route, loads the corresponding component,
+and renders it inside <router-outlet>.
+
+The selected component is injected into the <router-outlet>
+present in app.html.
+
+path = what comes AFTER localhost:4200/
+
+app.routes.ts
+→ loads CustomerList component
+→ CustomerList.ts runs (ngOnInit)
+→ THEN calls customer.service.ts
+→ service calls API
+→ data returns → UI updates
+
+1. User opens URL (/)
+2. Router loads CustomerList component
+3. Angular creates component instance
+4. ngOnInit() runs
+5. Component calls CustomerService
+6. Service calls backend API
+7. API returns data
+8. Component stores data
+9. UI (HTML) displays it
+
+Finally, the CustomerList component loads,
+fetches data from the backend using a service,
+and renders it in the UI.
+
